@@ -206,10 +206,48 @@ body{background:#f0f2f5;display:flex;justify-content:center;padding:20px 0 40px;
   .ci-summary{grid-template-columns:repeat(4,minmax(0,1fr));}
   .ci-grid.two-col{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);}
   .ci-mobile-only{display:none !important;}
+  .ota-grid-2{grid-template-columns:repeat(2,minmax(0,1fr));}
 }
 @media (max-width:899px){
   .ci-desktop-only{display:none !important;}
 }
+.ota-shell{display:flex;flex-direction:column;gap:12px;}
+.ota-subtabs{display:flex;gap:6px;flex-wrap:wrap;background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;padding:6px;}
+.ota-subtab{border:none;background:transparent;border-radius:9px;padding:7px 11px;font-size:12px;font-weight:600;color:#4b5563;cursor:pointer;}
+.ota-subtab.on{background:#111;color:#fff;}
+.ota-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px;}
+.ota-clash-banner{background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:12px;padding:10px 12px;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
+.ota-cal-wrap{overflow-x:auto;border:1px solid #e5e7eb;border-radius:12px;background:#fff;}
+.ota-cal-table{border-collapse:separate;border-spacing:0;min-width:980px;width:100%;font-size:11px;}
+.ota-cal-table th,.ota-cal-table td{border-bottom:1px solid #f3f4f6;border-right:1px solid #f3f4f6;padding:5px 4px;text-align:center;vertical-align:middle;white-space:nowrap;}
+.ota-cal-table th{background:#f9fafb;color:#374151;font-weight:700;font-size:10px;position:sticky;top:0;z-index:1;}
+.ota-sticky{position:sticky;left:0;z-index:2;background:#fff !important;min-width:165px;max-width:190px;text-align:left !important;padding:6px 10px !important;border-right:1px solid #e5e7eb !important;overflow:hidden;text-overflow:ellipsis;}
+.ota-cal-table th.ota-sticky{z-index:3;background:#f9fafb !important;}
+.ota-wknd{background:#f8fafc;}
+.ota-prop-row td{background:#f3f4f6 !important;font-weight:700;color:#111;font-size:12px;text-align:left !important;padding:7px 10px !important;}
+.ota-avail-ok{display:inline-block;padding:2px 6px;border-radius:999px;background:#d1fae5;color:#065f46;font-weight:700;font-size:10px;}
+.ota-avail-zero{display:inline-block;padding:2px 6px;border-radius:999px;background:#fee2e2;color:#991b1b;font-weight:700;font-size:10px;}
+.ota-rate-cell{cursor:pointer;font-weight:600;color:#111;}
+.ota-rate-cell:hover{background:#eff6ff;}
+.ota-rate-derived{color:#4b5563;font-size:10px;}
+.ota-stop-badge{display:inline-block;padding:1px 4px;border-radius:4px;background:#fee2e2;color:#991b1b;font-size:9px;font-weight:700;}
+.ota-cell-empty{cursor:pointer;color:#d1d5db;font-size:10px;}
+.ota-cell-empty:hover{background:#eff6ff;color:#2563eb;}
+.ota-pill{display:inline-block;padding:2px 5px;border-radius:6px;font-size:9px;font-weight:700;color:#fff;cursor:pointer;max-width:64px;overflow:hidden;text-overflow:ellipsis;}
+.ota-pill.airbnb{background:#ff5a5f;}
+.ota-pill.bookingcom{background:#003580;}
+.ota-pill.agoda{background:#7c3aed;}
+.ota-pill.ctripcm{background:#0284c7;}
+.ota-pill.direct{background:#059669;}
+.ota-pill.block{background:#475569;}
+.ota-pill.maint{background:#d97706;}
+.ota-card{background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:13px;}
+.ota-grid-2{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;}
+.ota-day-chips{display:flex;gap:6px;flex-wrap:wrap;}
+.ota-preview-box{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:10px 12px;font-size:12px;color:#1e3a8a;}
+.ota-tbl{width:100%;border-collapse:collapse;font-size:12px;}
+.ota-tbl th{font-size:10px;color:#6b7280;text-align:left;padding:7px 8px;border-bottom:1px solid #e5e7eb;font-weight:700;background:#f9fafb;}
+.ota-tbl td{padding:8px;border-bottom:1px solid #f3f4f6;vertical-align:top;}
 </style>
 </head>
 <body>
@@ -294,6 +332,14 @@ var ATTACHMENT_URLS={};
 var ATTACHMENT_URL_EXPIRY={};
 var ATTACHMENT_URL_TTL_MS=55*60*1000;
 var LOCAL_PREVIEW_MODE=false;
+var otaTab='calendar',otaMonth=new Date().toISOString().slice(0,7),otaSelectedPropId='all';
+var otaProperties=[],otaRoomTypes=[],otaRatePlans=[],otaCalendarRates=[],otaSyncJobs=[],otaClashes=[];
+var otaLoading=false,otaBusy=false,otaError='',otaSuccess='';
+var otaShowClashPanel=false,otaShowPastClashes=false;
+var otaBulkPlanId='',otaBulkStart='',otaBulkEnd='',otaBulkPrice='',otaBulkDays=[0,1,2,3,4,5,6],otaBulkMinNights='',otaBulkStopSell='';
+var otaBlockUnitId='',otaBlockStart='',otaBlockEnd='',otaBlockType=6,otaBlockRemarks='';
+var otaResSearch='',otaResPlatform='all',otaResStatus='active',otaResDetailId='';
+var otaPlanFormRoomTypeId='',otaPlanFormChannel='web',otaPlanFormName='Web Rate',otaPlanFormIsDerived=false,otaPlanFormParentId='',otaPlanFormCalcType='percentage',otaPlanFormCalcPos=true,otaPlanFormCalcAmt='0.34',otaPlanFormRounding='round',otaPlanFormWeekday='300',otaPlanFormWeekend='350';
 
 // ===== FRONTEND ERROR LOGGER =====
 async function logFrontendError(level,source,message,details){
@@ -757,6 +803,61 @@ async function loadExtraServices(){
   var{data,error}=await sb.from('reservation_extra_services').select('*').order('service_date',{ascending:false}).order('created_at',{ascending:false});
   if(error){console.error('loadExtraServices:',error);extraServices=[];return;}
   extraServices=(data||[]).map(function(r){return{id:r.id,reservationCode:r.reservation_code||'',unitName:r.unit_name||'',serviceDate:r.service_date||'',quantity:Number(r.quantity)||0,unitAmount:Number(r.unit_amount)||0,description:r.description||'Extra cleaning',status:r.status||'Completed',createdBy:r.created_by||'',createdAt:r.created_at||''};});
+}
+function otaInitDefaults(){
+  var today=new Date().toISOString().slice(0,10);
+  if(!otaBulkStart)otaBulkStart=today;
+  if(!otaBulkEnd)otaBulkEnd=otaAddDays(today,6);
+  if(!otaBlockStart)otaBlockStart=otaAddDays(today,1);
+  if(!otaBlockEnd)otaBlockEnd=otaAddDays(today,1);
+  var basePlans=otaRatePlans.filter(function(p){return !p.is_derived&&p.active!==false;});
+  if(!otaBulkPlanId&&basePlans.length){
+    otaBulkPlanId=basePlans[0].id;
+    if(!otaBulkPrice)otaBulkPrice=String(basePlans[0].default_weekday||'320');
+  }
+  var linkedUnits=otaLinkedUnits();
+  if(!otaBlockUnitId&&linkedUnits.length)otaBlockUnitId=linkedUnits[0].id;
+  if(!otaPlanFormRoomTypeId&&otaRoomTypes.length)otaPlanFormRoomTypeId=otaRoomTypes[0].id;
+  if(!otaPlanFormParentId&&basePlans.length)otaPlanFormParentId=basePlans[0].id;
+}
+async function loadOtaData(forceRefresh){
+  if(LOCAL_PREVIEW_MODE){
+    if(!otaProperties.length||forceRefresh)otaSeedLocalPreviewData();
+    otaInitDefaults();
+    return;
+  }
+  if(!sb)return;
+  otaLoading=true;otaError='';
+  try{
+    var days=otaMonthDays(otaMonth);
+    var monthStart=days[0].ymd;
+    var monthEnd=days[days.length-1].ymd;
+    var results=await Promise.all([
+      sb.from('ota_properties').select('*').eq('active',true).order('name'),
+      sb.from('ota_room_types').select('*').eq('active',true).order('name'),
+      sb.from('rate_plans').select('*').eq('active',true).order('is_derived').order('channel_code'),
+      sb.from('calendar_rates').select('*').gte('stay_date',monthStart).lte('stay_date',monthEnd),
+      sb.from('ota_sync_jobs').select('*').order('id',{ascending:false}).limit(30),
+      sb.from('v_clashing_reservations').select('*').limit(50)
+    ]);
+    for(var i=0;i<results.length;i++){
+      if(results[i]&&results[i].error)throw results[i].error;
+    }
+    otaProperties=results[0].data||[];
+    otaRoomTypes=results[1].data||[];
+    otaRatePlans=results[2].data||[];
+    otaCalendarRates=results[3].data||[];
+    otaSyncJobs=results[4].data||[];
+    otaClashes=results[5].data||[];
+    if(forceRefresh||!UNITS_DATA.length)await loadUnits();
+    if(forceRefresh||!reservations.length)await loadReservations();
+    otaInitDefaults();
+  }catch(e){
+    otaError=shortSupabaseErrorMessage(e,'Failed to load OTA Center data. Ensure migration 001 is applied.');
+    console.error('loadOtaData:',e);
+  }finally{
+    otaLoading=false;
+  }
 }
 function extraCleaningRateForUnit(unitName){
   var cfg=unitConfig.filter(function(x){return x.unit_name===unitName;})[0]||{};
@@ -1241,7 +1342,129 @@ function activateLocalPreview(){
   S='previewHome';
   PS=null;
 }
-function companyInsightsIsWideScreen(screen){return ['reportHome','unitExpenses','reportView','companyInsights','unitConfigList','unitConfigForm','reservationSync','ownerReportHome','ownerReportView'].indexOf(screen)>=0;}
+function companyInsightsIsWideScreen(screen){return ['reportHome','unitExpenses','reportView','companyInsights','unitConfigList','unitConfigForm','reservationSync','ownerReportHome','ownerReportView','otaCenter'].indexOf(screen)>=0;}
+function otaAddDays(ymd,deltaDays){
+  var parts=String(ymd||'').slice(0,10).split('-');
+  if(parts.length!==3)return ymd||'';
+  var dt=new Date(Date.UTC(Number(parts[0]),Number(parts[1])-1,Number(parts[2])+Number(deltaDays||0)));
+  return dt.toISOString().slice(0,10);
+}
+function otaMonthDays(ym){
+  var p=String(ym||new Date().toISOString().slice(0,7)).split('-');
+  var yr=Number(p[0])||2026,mo=(Number(p[1])||1)-1;
+  var count=new Date(Date.UTC(yr,mo+1,0)).getUTCDate();
+  var dowNames=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var out=[];
+  for(var d=1;d<=count;d++){
+    var dt=new Date(Date.UTC(yr,mo,d));
+    var dow=dt.getUTCDay();
+    var ymd=dt.toISOString().slice(0,10);
+    out.push({day:d,dd:(d<10?'0':'')+d,dow:dow,dowLabel:dowNames[dow],isWeekend:dow===5||dow===6,ymd:ymd});
+  }
+  return out;
+}
+function otaIsActiveOccupancy(r){
+  if(!r)return false;
+  var st=String(r.booking_status||'');
+  var bt=Number(r.booking_type);
+  if(['Confirmed','Reserved','Awaiting Payment','earlyCheckin','checkin','checkout'].indexOf(st)>=0)return true;
+  if((bt===5||bt===6)&&!/cancel/i.test(st)&&['No Show','NO_SHOW','vacantClean','vacantDirty'].indexOf(st)<0)return true;
+  return false;
+}
+function otaBookingTypeLabel(bt){
+  var m={0:'Walk In',1:'Extended Stay',2:'Social Media',3:'OTA Platform',4:'Free Stay',5:'Maintenance',6:'Blocked',7:'Phone Call'};
+  var k=Number(bt);
+  return m.hasOwnProperty(k)?m[k]:('Type '+String(bt));
+}
+function otaPartitionClashes(clashes,todayYmd){
+  var today=String(todayYmd||new Date().toISOString().slice(0,10)).slice(0,10);
+  var active=[],past=[];
+  (clashes||[]).forEach(function(c){
+    var aEnd=String(c&&c.a_end||'').slice(0,10);
+    var bEnd=String(c&&c.b_end||'').slice(0,10);
+    if(aEnd>=today||bEnd>=today)active.push(c);
+    else past.push(c);
+  });
+  return {active:active,past:past};
+}
+function otaCalcDerivedPrice(basePrice,plan){
+  var base=Number(basePrice)||0;
+  var amt=Number(plan&&plan.calc_amount)||0;
+  var pos=plan&&plan.calc_is_positive!==false;
+  var raw=(plan&&plan.calc_type==='amount')?(pos?base+amt:base-amt):(pos?base*(1+amt):base*(1-amt));
+  var mode=(plan&&plan.rounding_mode)||'round';
+  var val=mode==='ceil'?Math.ceil(raw):mode==='floor'?Math.floor(raw):mode==='round'?Math.round(raw):Math.round(raw*100)/100;
+  return Math.max(0,val);
+}
+function otaNormalizeChannel(platform,bookingType){
+  var bt=Number(bookingType);
+  if(bt===6)return 'block';
+  if(bt===5)return 'maint';
+  var p=String(platform||'').toLowerCase();
+  if(p.indexOf('airbnb')>=0)return 'airbnb';
+  if(p.indexOf('booking')>=0)return 'bookingcom';
+  if(p.indexOf('agoda')>=0)return 'agoda';
+  if(p.indexOf('ctrip')>=0||p.indexOf('trip')>=0)return 'ctripcm';
+  return 'direct';
+}
+function otaLinkedUnits(){
+  return (UNITS_DATA||[]).filter(function(u){
+    return u.active!==false&&(u.ota_room_type_id||u.source==='hostplatform');
+  });
+}
+function otaUnitMatchesReservation(u,r){
+  if(!u||!r)return false;
+  if(r.unit_id&&u.id)return String(r.unit_id)===String(u.id);
+  if(r.hp_unit_id&&u.hp_unit_id)return String(r.hp_unit_id)===String(u.hp_unit_id);
+  var rn=String(r.unit_name||'');
+  return !!rn&&(rn===u.name||rn===u.mapped_unit_name);
+}
+function otaChannelLabel(code){
+  var m={web:'Web Rate (Base)',airbnb:'Airbnb',bookingcom:'Booking.com',agoda:'Agoda',agodahomes:'AgodaHomes',ctripcm:'Trip.com / Ctrip',expedia:'Expedia',traveloka:'Traveloka',tiketcom:'Tiket.com',block:'Blocked',maint:'Maintenance',direct:'Direct / Walk-in',myplace:'MyPlace'};
+  return m[code]||code||'Other';
+}
+function otaSeedLocalPreviewData(){
+  var propId='11111111-1111-1111-1111-111111111101';
+  var rtId='22222222-2222-2222-2222-222222222201';
+  var u1Id='33333333-3333-3333-3333-333333333301';
+  var u2Id='33333333-3333-3333-3333-333333333302';
+  var pWeb='44444444-4444-4444-4444-444444444401';
+  var pAbnb='44444444-4444-4444-4444-444444444402';
+  var pBdc='44444444-4444-4444-4444-444444444403';
+  var pTrip='44444444-4444-4444-4444-444444444404';
+  otaProperties=[{id:propId,name:'Atlantis Residence',short_code:'AR',currency:'MYR',timezone:'Asia/Kuala_Lumpur',active:true}];
+  otaRoomTypes=[{id:rtId,ota_property_id:propId,name:'1R1B Standard',max_occupancy:4,default_min_stay:1,active:true}];
+  UNITS_DATA=[
+    {id:u1Id,name:'C3706',mapped_unit_name:'AR C3706',property_name:'Atlantis Residence',source:'hostplatform',active:true,ota_room_type_id:rtId,hp_unit_id:'hp-c3706'},
+    {id:u2Id,name:'D1503',mapped_unit_name:'AR D1503',property_name:'Atlantis Residence',source:'hostplatform',active:true,ota_room_type_id:rtId,hp_unit_id:'hp-d1503'}
+  ];
+  UNITS=UNITS_DATA.map(unitDisplayName);
+  otaRatePlans=[
+    {id:pWeb,scope_level:'room_type',ota_room_type_id:rtId,unit_id:null,channel_code:'web',code:'STD',name:'Web Rate',is_derived:false,parent_rate_plan_id:null,calc_type:null,calc_is_positive:true,calc_amount:0,rounding_mode:'round',default_weekday:320,default_weekend:350,active:true},
+    {id:pAbnb,scope_level:'room_type',ota_room_type_id:rtId,unit_id:null,channel_code:'airbnb',code:'STD',name:'Airbnb (+18%)',is_derived:true,parent_rate_plan_id:pWeb,calc_type:'percentage',calc_is_positive:true,calc_amount:0.18,rounding_mode:'round',default_weekday:378,default_weekend:413,active:true},
+    {id:pBdc,scope_level:'room_type',ota_room_type_id:rtId,unit_id:null,channel_code:'bookingcom',code:'STD',name:'Booking.com (+34%)',is_derived:true,parent_rate_plan_id:pWeb,calc_type:'percentage',calc_is_positive:true,calc_amount:0.34,rounding_mode:'round',default_weekday:429,default_weekend:469,active:true},
+    {id:pTrip,scope_level:'room_type',ota_room_type_id:rtId,unit_id:null,channel_code:'ctripcm',code:'STD',name:'Trip.com (+43%)',is_derived:true,parent_rate_plan_id:pWeb,calc_type:'percentage',calc_is_positive:true,calc_amount:0.43,rounding_mode:'round',default_weekday:458,default_weekend:501,active:true}
+  ];
+  var days=otaMonthDays(otaMonth);
+  otaCalendarRates=[];
+  days.forEach(function(d){
+    var base=d.isWeekend?350:320;
+    otaCalendarRates.push({rate_plan_id:pWeb,stay_date:d.ymd,amount:base,min_nights:1,stop_sell:false});
+    otaCalendarRates.push({rate_plan_id:pAbnb,stay_date:d.ymd,amount:otaCalcDerivedPrice(base,otaRatePlans[1]),min_nights:1,stop_sell:false});
+    otaCalendarRates.push({rate_plan_id:pBdc,stay_date:d.ymd,amount:otaCalcDerivedPrice(base,otaRatePlans[2]),min_nights:1,stop_sell:false});
+    otaCalendarRates.push({rate_plan_id:pTrip,stay_date:d.ymd,amount:otaCalcDerivedPrice(base,otaRatePlans[3]),min_nights:1,stop_sell:false});
+  });
+  var ym=otaMonth||new Date().toISOString().slice(0,7);
+  reservations=[
+    {id:'res-prev-1',code:'HMS9FR59SF',source_id:'HMS9FR59SF',booking_type:3,platform:'airbnb',booking_status:'Confirmed',unit_id:u1Id,unit_name:'C3706',property_name:'Atlantis Residence',guest_name:'Preview Guest A',start_date:ym+'-03',end_date:ym+'-06',nights:3,rental:1134,total_charges:1134,origin_system:'myplace',channel_sync_status:'synced'},
+    {id:'res-prev-2',code:'BDC4482190',source_id:'4482190',booking_type:3,platform:'bookingcom',booking_status:'Confirmed',unit_id:u2Id,unit_name:'D1503',property_name:'Atlantis Residence',guest_name:'Preview Guest B',start_date:ym+'-05',end_date:ym+'-08',nights:3,rental:1287,total_charges:1287,origin_system:'myplace',channel_sync_status:'synced'},
+    {id:'res-prev-3',code:'MP-BLK-PREVIEW1',source_id:null,booking_type:6,platform:'myplace',booking_status:'Confirmed',unit_id:u1Id,unit_name:'C3706',property_name:'Atlantis Residence',guest_name:'[BLOCKED]',start_date:ym+'-14',end_date:ym+'-16',nights:2,rental:0,total_charges:0,origin_system:'myplace',channel_sync_status:'pending_push',remarks:'Owner stay preview'}
+  ];
+  otaClashes=[
+    {property_name:'Imperio Residence',unit_id:u1Id,unit_name:'B1506',reservation_a_id:'res-prev-clash-a',reservation_a_code:'HM4DFJSRCC',reservation_a_platform:'airbnb',reservation_a_type:3,reservation_a_status:'Confirmed',a_start:'2024-08-17',a_end:'2024-08-22',reservation_b_id:'res-prev-clash-b',reservation_b_code:'5Y80VP2MC',reservation_b_platform:'hostplatform',reservation_b_type:1,reservation_b_status:'Confirmed',b_start:'2024-08-17',b_end:'2024-08-19'}
+  ];
+  otaSyncJobs=[{id:1,provider:'all_active',job_type:'push_rate',status:'pending',retry_count:0,payload:{base_price:320,start_date:ym+'-01',end_date:ym+'-07'},created_at:new Date().toISOString()}];
+}
 function companyInsightsMonthLabel(period){
   var p=String(period||'').split('-');
   if(p.length!==2)return period||'';
@@ -3210,9 +3433,9 @@ function render(){
     nav.style.display='flex';
     if(!isSystemAdmin&&(a==='list'||a==='hist'||a==='sub'))a='claims';
     if(isSystemAdmin){
-      var its=[['users','👥','Users',"openUsers()"],['emps','👥','Staff',"ss('adminEmployees','adminUsers')"],['units','🏘','Units',"ss('adminUnits','adminUsers')"],['logs','🪵','Logs',"openErrorLogs()"]];
+      var its=[['users','👥','Users',"openUsers()"],['emps','👥','Staff',"ss('adminEmployees','adminUsers')"],['units','🏘','Units',"ss('adminUnits','adminUsers')"],['ota','📅','OTA',"openOtaCenter()"],['logs','🪵','Logs',"openErrorLogs()"]];
     } else {
-      var its=[['dash','⊞','Dash',"ss('adminDash')"],['claims','☰','Claims',"ss('adminList','adminDash')"],['pay','💳','Pay',"ss('adminPay','adminDash')"],['report','📊','Report',"ss('reportHome','adminDash')"]];
+      var its=[['dash','⊞','Dash',"ss('adminDash')"],['claims','☰','Claims',"ss('adminList','adminDash')"],['pay','💳','Pay',"ss('adminPay','adminDash')"],['ota','📅','OTA',"openOtaCenter()"],['report','📊','Report',"ss('reportHome','adminDash')"]];
     }
     nav.innerHTML=its.map(function(x){return'<div class="ni'+(a===x[0]?' on':'')+'" onclick="'+x[3]+'"><span class="ni-ic">'+x[1]+'</span>'+x[2]+'</div>';}).join('');
     lo.style.display='block';
@@ -3227,7 +3450,7 @@ function render(){
   // ===== AUTH SCREEN =====
   if(S==='previewHome'){
     tbt_el.textContent='Local Preview';
-    ms.innerHTML='<div class="scr"><div class="info-box" style="background:#eff6ff"><div style="font-size:11px;color:#1d4ed8"><span style="font-weight:600">Preview mode only.</span> Supabase is not configured for this local file, so the app is exposing frontend-only screens that do not require live data.</div></div><div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:16px;padding:14px"><div style="font-size:18px;font-weight:700;color:#111;margin-bottom:4px">Open Preview Screens</div><div style="font-size:12px;color:#6b7280;line-height:1.5;margin-bottom:12px">Use this mode when you open <span style="font-family:monospace">home_expense.htm</span> directly from disk or from a local preview server without injected Supabase keys.</div><div style="display:flex;flex-direction:column;gap:8px"><button class="pbtn btn-s" onclick="openCompanyInsights()">公司月度洞察 Company Monthly Insights</button><button class="pbtn btn-p" onclick="ss(\'reportHome\',\'previewHome\')">Reporting Home Preview</button></div></div></div>';
+    ms.innerHTML='<div class="scr"><div class="info-box" style="background:#eff6ff"><div style="font-size:11px;color:#1d4ed8"><span style="font-weight:600">Preview mode only.</span> Supabase is not configured for this local file, so the app is exposing frontend-only screens that do not require live data.</div></div><div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:16px;padding:14px"><div style="font-size:18px;font-weight:700;color:#111;margin-bottom:4px">Open Preview Screens</div><div style="font-size:12px;color:#6b7280;line-height:1.5;margin-bottom:12px">Use this mode when you open <span style="font-family:monospace">home_expense.htm</span> directly from disk or from a local preview server without injected Supabase keys.</div><div style="display:flex;flex-direction:column;gap:8px"><button class="pbtn btn-p" onclick="openOtaCenter()">📅 OTA 房态与调价中心 Multi Calendar Preview</button><button class="pbtn btn-s" onclick="openCompanyInsights()">公司月度洞察 Company Monthly Insights</button><button class="pbtn btn-o" onclick="ss(\'reportHome\',\'previewHome\')">Reporting Home Preview</button></div></div></div>';
     return;
   }
   if(S==='auth'){
@@ -3714,6 +3937,11 @@ function render(){
     tbt_el.textContent='Company Insights';bb_el.style.display='block';adminNav('report');
     ms.innerHTML=companyInsightsScreenHtml();
   }
+  else if(S==='otaCenter'){
+    if(R!=='admin'){toast('Only manager/admin can access OTA Center');ss('empHome','empHome');return;}
+    tbt_el.textContent='OTA Center';bb_el.style.display='block';adminNav('ota');
+    ms.innerHTML=otaCenterScreenHtml();
+  }
   else if(S==='unitExpenses'){
     tbt_el.textContent='Unit Expenses';bb_el.style.display='block';adminNav('report');
     var months=['All'].concat(Object.keys(MONTHS));var years=['All'].concat(YEARS);var unitOpts=['All'].concat(UNITS);
@@ -3945,6 +4173,496 @@ window.saveExtraCleaning=async function(){
     extraCleaningBusy=false;extraCleaningFormError=shortSupabaseErrorMessage(e,'Unable to save extra cleaning');render();
   }
 };
+function otaCenterScreenHtml(){
+  var subtabs=[
+    ['calendar','📅 Multi Calendar'],
+    ['bulkRates','💰 批量调价 Bulk Rates'],
+    ['block','🔒 锁房/解锁 Block'],
+    ['reservations','📋 订单 Reservations'],
+    ['ratePlans','⚙️ 派生定价 Rate Plans'],
+    ['syncQueue','🔄 推送队列 Sync Queue']
+  ];
+  var subtabHtml='<div class="ota-subtabs">'+subtabs.map(function(t){
+    return '<button class="ota-subtab'+(otaTab===t[0]?' on':'')+'" onclick="setOtaTab(\''+t[0]+'\')">'+t[1]+'</button>';
+  }).join('')+'</div>';
+  var todayYmd=new Date().toISOString().slice(0,10);
+  var split=otaPartitionClashes(otaClashes,todayYmd);
+  var clashHtml='';
+  if(split.active.length){
+    clashHtml='<div class="ota-clash-banner"><div><strong>⚠️ 检测到 '+split.active.length+' 组当前/未来重叠冲突 (Active Clash)</strong>：'+split.active.slice(0,3).map(function(c){return esc(c.unit_name)+' ('+esc(c.reservation_a_code)+' vs '+esc(c.reservation_b_code)+')';}).join('；')+'</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="pbtn btn-o" style="padding:5px 10px;font-size:11px;border-color:#fca5a5;color:#991b1b;background:#fff" onclick="otaToggleClashPanel()">'+(otaShowClashPanel?'收起冲突详情':'展开冲突详情 ('+split.active.length+')')+'</button>'+(split.past.length?'<button class="pbtn btn-o" style="padding:5px 10px;font-size:11px;background:#fff" onclick="otaTogglePastClashes()">'+(otaShowPastClashes?'收起历史 ('+split.past.length+')':'历史冲突 ('+split.past.length+')')+'</button>':'')+'</div></div>';
+  }else if(split.past.length){
+    clashHtml='<div class="info-box" style="background:#f9fafb;border:1px solid #e5e7eb;color:#4b5563;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div>ℹ️ 当前与未来无超卖冲突；另有 <strong>'+split.past.length+' 组</strong>历史重叠记录（均已过期，不影响当前库存）。</div><button class="pbtn btn-o" style="padding:5px 10px;font-size:11px" onclick="otaTogglePastClashes()">'+(otaShowPastClashes?'收起历史冲突':'查看历史冲突 ('+split.past.length+')')+'</button></div>';
+  }
+  var clashDetailHtml='';
+  if(otaShowClashPanel&&split.active.length){
+    clashDetailHtml+=otaClashPanelHtml(split.active,'⚠️ 当前/未来冲突明细对比 (Active Clashes)',false);
+  }
+  if(otaShowPastClashes&&split.past.length){
+    clashDetailHtml+=otaClashPanelHtml(split.past,'🗂 历史重叠记录对比 (Historical Clashes · 已过期)',true);
+  }
+  var errHtml=otaError?'<div class="info-box" style="background:#fee2e2;color:#991b1b;font-size:12px">'+esc(otaError)+'</div>':'';
+  var okHtml=otaSuccess?'<div class="info-box" style="background:#d1fae5;color:#065f46;font-size:12px">'+esc(otaSuccess)+'</div>':'';
+  var body='';
+  if(otaLoading&&!otaProperties.length){
+    body='<div class="ota-card" style="text-align:center;color:#6b7280;padding:24px">Loading OTA Center data...</div>';
+  }else if(otaTab==='calendar'){
+    body=otaCalendarTabHtml();
+  }else if(otaTab==='bulkRates'){
+    body=otaBulkRatesTabHtml();
+  }else if(otaTab==='block'){
+    body=otaBlockTabHtml();
+  }else if(otaTab==='reservations'){
+    body=otaReservationsTabHtml();
+  }else if(otaTab==='ratePlans'){
+    body=otaRatePlansTabHtml();
+  }else if(otaTab==='syncQueue'){
+    body=otaSyncQueueTabHtml();
+  }
+  return '<div class="scr"><div class="ota-shell">'+(LOCAL_PREVIEW_MODE?'<div class="info-box" style="background:#eff6ff;font-size:11px;color:#1d4ed8"><strong>Local Preview Mode:</strong> 使用模拟示例数据交互（不连接线上 Supabase）。</div>':'')+clashHtml+clashDetailHtml+errHtml+okHtml+subtabHtml+body+'</div></div>';
+}
+
+function otaClashSideCardHtml(sideLabel,resId,code,platform,bType,bStatus,start,end,unitId,unitName){
+  var full=(reservations||[]).filter(function(r){
+    return (resId&&String(r.id)===String(resId))||(code&&String(r.code)===String(code));
+  })[0]||null;
+  var rType=(full&&full.booking_type!==undefined&&full.booking_type!==null)?full.booking_type:bType;
+  var rStatus=(full&&full.booking_status!==undefined)?full.booking_status:bStatus;
+  var rPlatform=(full&&full.platform!==undefined&&full.platform!=='')?full.platform:platform;
+  var ch=otaNormalizeChannel(rPlatform,rType);
+  var btLabel=otaBookingTypeLabel(rType);
+  var isBlk=(Number(rType)===5||Number(rType)===6)&&otaIsActiveOccupancy({booking_type:rType,booking_status:rStatus});
+  var resolvedUnitId=unitId||'';
+  if(!resolvedUnitId&&unitName){
+    var uMatch=otaLinkedUnits().filter(function(u){return u.name===unitName||u.mapped_unit_name===unitName;})[0];
+    if(uMatch)resolvedUnitId=uMatch.id;
+  }
+  var extraInfo=full?('<div style="font-size:11px;color:#4b5563;margin-top:4px">住客：'+esc(full.guest_name||'-')+' · 房费：RM '+(Number(full.rental)||0).toFixed(2)+'</div>'):'';
+  var unblockBtn=(isBlk&&resolvedUnitId)?'<button class="pbtn btn-o" style="padding:4px 8px;font-size:11px;border-color:#fca5a5;color:#991b1b" onclick="otaUnblockRow(\''+esc(resolvedUnitId)+'\',\''+esc(start)+'\',\''+esc(end)+'\','+Number(rType)+')"'+(otaBusy?' disabled':'')+'>🔓 一键解锁 Unblock</button>':'';
+  return '<div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><span style="font-size:11px;font-weight:700;color:#6b7280">'+esc(sideLabel)+' · '+esc(btLabel)+'</span><span class="ota-pill '+ch+'">'+esc(rPlatform||'direct')+'</span></div><div style="font-size:13px;font-weight:700;color:#111;margin-top:4px">'+esc(code||'-')+'</div><div style="font-size:12px;color:#374151;margin-top:2px">'+esc(start)+' → '+esc(end)+' · <span class="ci-tag warn">'+esc(rStatus===''?'(空/生效中)':(rStatus||'-'))+'</span></div>'+extraInfo+'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="pbtn btn-o" style="padding:4px 8px;font-size:11px" onclick="otaInspectClashReservation(\''+esc(resId||'')+'\',\''+esc(code||'')+'\')">🔍 查看完整详情</button>'+unblockBtn+'</div></div>';
+}
+
+function otaClashPanelHtml(list,title,isPast){
+  var cards=list.map(function(c,idx){
+    return '<div class="ota-card" style="border-color:'+(isPast?'#e5e7eb':'#fecaca')+'"><div style="font-size:13px;font-weight:700;color:#111;margin-bottom:8px">#'+(idx+1)+' · 🏢 '+esc(c.property_name||'-')+' · 🏠 '+esc(c.unit_name||'-')+'</div><div class="ota-grid-2">'+otaClashSideCardHtml('订单 A',c.reservation_a_id,c.reservation_a_code,c.reservation_a_platform,c.reservation_a_type,c.reservation_a_status,c.a_start,c.a_end,c.unit_id,c.unit_name)+otaClashSideCardHtml('订单 B',c.reservation_b_id,c.reservation_b_code,c.reservation_b_platform,c.reservation_b_type,c.reservation_b_status,c.b_start,c.b_end,c.unit_id,c.unit_name)+'</div></div>';
+  }).join('');
+  return '<div class="ota-card" style="background:'+(isPast?'#f9fafb':'#fff5f5')+';border-color:'+(isPast?'#e5e7eb':'#fecaca')+'"><div style="font-size:14px;font-weight:700;color:'+(isPast?'#111':'#991b1b')+';margin-bottom:10px">'+esc(title)+' ('+list.length+')</div><div style="display:flex;flex-direction:column;gap:8px">'+cards+'</div></div>';
+}
+
+function otaCalendarTabHtml(){
+  var days=otaMonthDays(otaMonth);
+  var propOpts='<option value="all">全部项目 All Properties ('+otaProperties.length+')</option>'+otaProperties.map(function(p){
+    return '<option value="'+esc(p.id)+'"'+(otaSelectedPropId===p.id?' selected':'')+'>'+esc(p.name)+'</option>';
+  }).join('');
+  var toolbar='<div class="ota-toolbar"><div style="min-width:170px;flex:1"><label class="fl">项目 Property</label><select class="fi" onchange="setOtaProperty(this.value)">'+propOpts+'</select></div><div><label class="fl">月份 Month</label><div style="display:flex;gap:4px;align-items:center"><button class="pbtn btn-o" style="padding:7px 10px" onclick="shiftOtaMonth(-1)">←</button><input class="fi" style="width:140px" type="month" value="'+esc(otaMonth)+'" onchange="setOtaMonthValue(this.value)"/><button class="pbtn btn-o" style="padding:7px 10px" onclick="shiftOtaMonth(1)">→</button></div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="pbtn btn-o" style="padding:8px 10px" onclick="refreshOtaCenter()">🔄 Refresh</button><button class="pbtn btn-p" style="padding:8px 10px" onclick="setOtaTab(\'bulkRates\')">💰 批量调价</button><button class="pbtn btn-s" style="padding:8px 10px" onclick="setOtaTab(\'block\')">🔒 锁房</button></div></div>';
+
+  var visProps=otaSelectedPropId==='all'?otaProperties:otaProperties.filter(function(p){return p.id===otaSelectedPropId;});
+  if(!visProps.length)return toolbar+'<div class="ota-card" style="color:#6b7280">暂无 ota_properties 数据。</div>';
+
+  var rateLookup={};
+  otaCalendarRates.forEach(function(cr){rateLookup[cr.rate_plan_id+'|'+cr.stay_date]=cr;});
+  var linkedUnits=otaLinkedUnits();
+  var monthStart=days[0].ymd,monthEnd=days[days.length-1].ymd;
+  var activeRes=(reservations||[]).filter(function(r){
+    return r.start_date&&r.end_date&&r.start_date<=monthEnd&&r.end_date>monthStart&&otaIsActiveOccupancy(r);
+  });
+
+  var headRow='<tr><th class="ota-sticky">房型 / 渠道 / 房源</th>'+days.map(function(d){
+    return '<th class="'+(d.isWeekend?'ota-wknd':'')+'">'+d.dd+'<br/><span style="font-weight:400;color:#6b7280">'+d.dowLabel+'</span></th>';
+  }).join('')+'</tr>';
+
+  var rows=[];
+  visProps.forEach(function(prop){
+    var rts=otaRoomTypes.filter(function(rt){return rt.ota_property_id===prop.id;});
+    rows.push('<tr class="ota-prop-row"><td colspan="'+(days.length+1)+'">🏢 '+esc(prop.name)+'</td></tr>');
+    rts.forEach(function(rt){
+      var rtUnits=linkedUnits.filter(function(u){return u.ota_room_type_id===rt.id||(!u.ota_room_type_id&&u.property_name===prop.name);});
+      var totalUnits=rtUnits.length;
+      // 1. Availability row
+      var availCells=days.map(function(d){
+        var occCount=0;
+        rtUnits.forEach(function(u){
+          var hit=activeRes.some(function(r){return r.start_date<=d.ymd&&r.end_date>d.ymd&&otaUnitMatchesReservation(u,r);});
+          if(hit)occCount+=1;
+        });
+        var avail=Math.max(0,totalUnits-occCount);
+        var cls=avail>0?'ota-avail-ok':'ota-avail-zero';
+        return '<td class="'+(d.isWeekend?'ota-wknd':'')+'"><span class="'+cls+'">'+avail+'/'+totalUnits+'</span></td>';
+      }).join('');
+      rows.push('<tr><td class="ota-sticky"><strong>'+esc(rt.name)+'</strong> · 余房 Avail</td>'+availCells+'</tr>');
+
+      // 2. Rate plan rows (Base + Derived)
+      var plans=otaRatePlans.filter(function(p){return p.ota_room_type_id===rt.id;});
+      plans.forEach(function(pl){
+        var cells=days.map(function(d){
+          var cr=rateLookup[pl.id+'|'+d.ymd];
+          var amt=cr?Number(cr.amount):(d.isWeekend?Number(pl.default_weekend||0):Number(pl.default_weekday||0));
+          var stop=cr&&cr.stop_sell;
+          var clickAttr=pl.is_derived?'':' onclick="otaQuickEditRate(\''+esc(pl.id)+'\',\''+d.ymd+'\','+amt+')"';
+          var cls=(d.isWeekend?'ota-wknd ':'')+(pl.is_derived?'ota-rate-derived':'ota-rate-cell');
+          return '<td class="'+cls+'"'+clickAttr+' title="'+(pl.is_derived?'派生价由父级自动计算':'点击快速批量修改此日期房价')+'">'+(stop?'<span class="ota-stop-badge">STOP</span>':(amt?Math.round(amt):'-'))+'</td>';
+        }).join('');
+        var badge=pl.is_derived?' <span style="font-size:9px;color:#6b7280">('+((pl.calc_is_positive!==false?'+':'-')+(pl.calc_type==='percentage'?Math.round(Number(pl.calc_amount||0)*100)+'%':'RM'+pl.calc_amount))+')</span>':' <span style="font-size:9px;color:#2563eb">[Base]</span>';
+        rows.push('<tr><td class="ota-sticky">'+esc(otaChannelLabel(pl.channel_code))+badge+'</td>'+cells+'</tr>');
+      });
+
+      // 3. Unit rows with booking pills
+      rtUnits.forEach(function(u){
+        var uCells=days.map(function(d){
+          var r=activeRes.filter(function(x){return x.start_date<=d.ymd&&x.end_date>d.ymd&&otaUnitMatchesReservation(u,x);})[0];
+          if(r){
+            var ch=otaNormalizeChannel(r.platform,r.booking_type);
+            var tag=ch==='block'?'BLK':ch==='maint'?'MNT':(r.platform||'DIR').slice(0,4).toUpperCase();
+            return '<td class="'+(d.isWeekend?'ota-wknd':'')+'"><span class="ota-pill '+ch+'" title="'+esc(r.code+' · '+(r.guest_name||''))+'" onclick="otaOpenResFromCal(\''+esc(r.id)+'\')">'+esc(tag)+'</span></td>';
+          }
+          return '<td class="'+(d.isWeekend?'ota-wknd ':'')+'ota-cell-empty" title="点击锁房 '+esc(u.name)+' '+d.ymd+'" onclick="otaQuickBlockCell(\''+esc(u.id)+'\',\''+d.ymd+'\')">·</td>';
+        }).join('');
+        rows.push('<tr><td class="ota-sticky">🏠 '+esc(u.mapped_unit_name||u.name)+'</td>'+uCells+'</tr>');
+      });
+    });
+  });
+
+  return toolbar+'<div class="ota-cal-wrap"><table class="ota-cal-table"><thead>'+headRow+'</thead><tbody>'+rows.join('')+'</tbody></table></div><div style="font-size:11px;color:#6b7280">提示：点击 <strong>[Base]</strong> 房价单元格可直接跳到批量改价；点击空白 <strong>·</strong> 格可直接跳到锁房；点击色块订单可直接查看详情。</div>';
+}
+
+function otaBulkPreviewHtml(planId,priceVal){
+  var price=Number(priceVal);
+  if(!planId||isNaN(price)||price<0)return '<div class="ota-preview-box">输入有效基准价后，此处实时预览所有派生 OTA 价格。</div>';
+  var children=otaRatePlans.filter(function(p){return p.is_derived&&p.parent_rate_plan_id===planId&&p.active!==false;});
+  if(!children.length)return '<div class="ota-preview-box">基准价：<strong>RM '+price.toFixed(2)+'</strong>（当前基准计划下暂未配置派生 OTA 计划，可在「派生定价」页添加）。</div>';
+  var items=children.map(function(c){
+    var dPrice=otaCalcDerivedPrice(price,c);
+    var formula=(c.calc_is_positive!==false?'+':'-')+(c.calc_type==='percentage'?(Number(c.calc_amount||0)*100).toFixed(0)+'%':'RM '+c.calc_amount);
+    return '<div>• <strong>'+esc(otaChannelLabel(c.channel_code))+'</strong> ('+esc(formula)+') → <strong>RM '+dPrice.toFixed(2)+'</strong></div>';
+  }).join('');
+  return '<div class="ota-preview-box"><div style="font-weight:700;margin-bottom:4px">实时派生 OTA 价格预览（提交后事务级同步重算）</div><div>• <strong>Web Base</strong> → <strong>RM '+price.toFixed(2)+'</strong></div>'+items+'</div>';
+}
+
+function otaBulkRatesTabHtml(){
+  var basePlans=otaRatePlans.filter(function(p){return !p.is_derived&&p.active!==false;});
+  if(!basePlans.length)return '<div class="ota-card">暂无非派生基准价格计划，请先在「⚙️ 派生定价」创建一个 Base Web Rate。</div>';
+  if(!otaBulkPlanId||!basePlans.some(function(p){return p.id===otaBulkPlanId;}))otaBulkPlanId=basePlans[0].id;
+  var planOpts=basePlans.map(function(p){
+    var rt=otaRoomTypes.filter(function(x){return x.id===p.ota_room_type_id;})[0];
+    var prop=rt?otaProperties.filter(function(x){return x.id===rt.ota_property_id;})[0]:null;
+    var lbl=(prop?prop.name+' · ':'')+(rt?rt.name+' · ':'')+p.name;
+    return '<option value="'+esc(p.id)+'"'+(otaBulkPlanId===p.id?' selected':'')+'>'+esc(lbl)+'</option>';
+  }).join('');
+  var dowLabels=['Sun 日','Mon 一','Tue 二','Wed 三','Thu 四','Fri 五','Sat 六'];
+  var dayChips=dowLabels.map(function(lbl,idx){
+    var on=otaBulkDays.indexOf(idx)>=0;
+    return '<span class="chip'+(on?' on':'')+'" onclick="otaToggleBulkDay('+idx+')">'+lbl+'</span>';
+  }).join('');
+  return '<div class="ota-card"><div style="font-size:15px;font-weight:700;color:#111;margin-bottom:4px">批量调价向导 Bulk Rate Update Wizard</div><div style="font-size:12px;color:#6b7280;margin-bottom:12px">对齐 HostPlatform 批量改价逻辑：只需修改非派生父价，数据库自动重算所有派生 OTA 房价并写入同步队列。</div><div class="ota-grid-2"><div class="fg"><label class="fl">目标基准价格计划 Base Rate Plan *</label><select class="fi" id="ota-bulk-plan" onchange="otaBulkPlanChanged(this.value)">'+planOpts+'</select></div><div class="fg"><label class="fl">基准房价 Base Price (RM) *</label><input class="fi" id="ota-bulk-price" type="number" min="0" step="1" value="'+esc(otaBulkPrice)+'" oninput="otaUpdateBulkPreview()"/></div><div class="fg"><label class="fl">开始日期 Start Date *</label><input class="fi" id="ota-bulk-start" type="date" value="'+esc(otaBulkStart)+'"/></div><div class="fg"><label class="fl">结束日期 End Date (含当天) *</label><input class="fi" id="ota-bulk-end" type="date" value="'+esc(otaBulkEnd)+'"/></div><div class="fg"><label class="fl">最小入住晚数 Min Nights (可选留空不改)</label><input class="fi" id="ota-bulk-min" type="number" min="1" step="1" placeholder="留空保持不变" value="'+esc(otaBulkMinNights)+'"/></div><div class="fg"><label class="fl">停售开关 Stop Sell (可选)</label><select class="fi" id="ota-bulk-stopsell"><option value=""'+(otaBulkStopSell===''?' selected':'')+'>保持不变 Keep unchanged</option><option value="false"'+(otaBulkStopSell==='false'?' selected':'')+'>正常开售 Open</option><option value="true"'+(otaBulkStopSell==='true'?' selected':'')+'>停售 Stop Sell</option></select></div></div><div class="fg" style="margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:4px"><label class="fl" style="margin:0">适用星期 Days of Week *</label><div style="display:flex;gap:4px"><button class="pbtn btn-o" style="padding:3px 8px;font-size:10px" onclick="otaSetBulkPreset(\'all\')">全部 All</button><button class="pbtn btn-o" style="padding:3px 8px;font-size:10px" onclick="otaSetBulkPreset(\'weekday\')">平日 Mon-Thu</button><button class="pbtn btn-o" style="padding:3px 8px;font-size:10px" onclick="otaSetBulkPreset(\'weekend\')">周末 Fri-Sat</button></div></div><div class="ota-day-chips">'+dayChips+'</div></div><div id="ota-bulk-preview" style="margin-top:10px">'+otaBulkPreviewHtml(otaBulkPlanId,otaBulkPrice)+'</div><div style="margin-top:12px;display:flex;gap:8px"><button class="pbtn btn-p" onclick="submitOtaBulkRates()"'+(otaBusy?' disabled':'')+'>'+(otaBusy?'更新中...':'确认批量更新 & 重算派生 OTA 价')+'</button></div></div>';
+}
+
+function otaBlockTabHtml(){
+  var linked=otaLinkedUnits();
+  var unitOpts=linked.map(function(u){
+    return '<option value="'+esc(u.id)+'"'+(otaBlockUnitId===u.id?' selected':'')+'>'+esc((u.property_name?u.property_name+' · ':'')+(u.mapped_unit_name||u.name))+'</option>';
+  }).join('');
+  var blocks=(reservations||[]).filter(function(r){
+    return (Number(r.booking_type)===5||Number(r.booking_type)===6)&&otaIsActiveOccupancy(r);
+  }).slice(0,30);
+  var blockRows=blocks.length?blocks.map(function(b){
+    var u=linked.filter(function(x){return otaUnitMatchesReservation(x,b);})[0];
+    var uid=u?u.id:(b.unit_id||'');
+    var kind=Number(b.booking_type)===5?'Maintenance':'Blocked';
+    return '<tr><td>'+esc(b.property_name||'-')+'</td><td><strong>'+esc(b.unit_name||'-')+'</strong></td><td>'+esc(kind)+'</td><td>'+esc(b.start_date)+' → '+esc(b.end_date)+' ('+(b.nights||0)+'晚)</td><td>'+esc(b.remarks||'-')+'</td><td>'+(uid?'<button class="pbtn btn-o" style="padding:4px 8px;font-size:11px" onclick="otaUnblockRow(\''+esc(uid)+'\',\''+esc(b.start_date)+'\',\''+esc(b.end_date)+'\','+Number(b.booking_type)+')"'+(otaBusy?' disabled':'')+'>解锁 Unblock</button>':'-')+'</td></tr>';
+  }).join(''):'<tr><td colspan="6" style="color:#6b7280;text-align:center">当前无生效中的锁房 / 维修记录</td></tr>';
+
+  return '<div class="ota-card"><div style="font-size:15px;font-weight:700;color:#111;margin-bottom:4px">锁房 / 维修关房向导 Block & Unblock Wizard</div><div style="font-size:12px;color:#6b7280;margin-bottom:12px">写入标准 reservations 记录（bookingType 6=Block / 5=Maintenance），自动拦截冲突并实时扣减库存。</div><div class="ota-grid-2"><div class="fg"><label class="fl">房源 Unit *</label><select class="fi" id="ota-blk-unit">'+unitOpts+'</select></div><div class="fg"><label class="fl">类型 Booking Type *</label><select class="fi" id="ota-blk-type"><option value="6"'+(Number(otaBlockType)===6?' selected':'')+'>6 - Blocked (业主自住/手动锁房)</option><option value="5"'+(Number(otaBlockType)===5?' selected':'')+'>5 - Maintenance (维修关房)</option></select></div><div class="fg"><label class="fl">起始入住日 First Blocked Night *</label><input class="fi" id="ota-blk-start" type="date" value="'+esc(otaBlockStart)+'"/></div><div class="fg"><label class="fl">最后锁房晚 Last Blocked Night (含当天) *</label><input class="fi" id="ota-blk-end" type="date" value="'+esc(otaBlockEnd)+'"/></div></div><div class="fg" style="margin-top:8px"><label class="fl">备注 Remarks</label><input class="fi" id="ota-blk-remarks" placeholder="例如：冷气维修 / 业主自住" value="'+esc(otaBlockRemarks)+'"/></div><div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="pbtn btn-p" onclick="submitOtaBlock()"'+(otaBusy?' disabled':'')+'>🔒 确认锁房 Lock Dates</button><button class="pbtn btn-o" onclick="submitOtaUnblock()"'+(otaBusy?' disabled':'')+'>🔓 解锁此区间 Unblock Range</button></div></div><div class="ota-card"><div style="font-size:14px;font-weight:700;margin-bottom:8px">当前生效的锁房 / 维修记录</div><div style="overflow-x:auto"><table class="ota-tbl"><thead><tr><th>项目</th><th>房源</th><th>类型</th><th>日期区间 (入住→退房)</th><th>备注</th><th>操作</th></tr></thead><tbody>'+blockRows+'</tbody></table></div></div>';
+}
+
+function otaReservationsTabHtml(){
+  var q=String(otaResSearch||'').trim().toLowerCase();
+  var filtered=(reservations||[]).filter(function(r){
+    var bt=Number(r.booking_type);
+    var isBlk=(bt===5||bt===6);
+    if(otaResStatus==='active'&&(!otaIsActiveOccupancy(r)||isBlk))return false;
+    if(otaResStatus==='blocks'&&!isBlk)return false;
+    if(otaResStatus==='cancelled'&&otaIsActiveOccupancy(r))return false;
+    if(otaResPlatform!=='all'&&otaNormalizeChannel(r.platform,bt)!==otaResPlatform)return false;
+    if(q){
+      var hay=(String(r.code||'')+' '+String(r.guest_name||'')+' '+String(r.unit_name||'')+' '+String(r.property_name||'')).toLowerCase();
+      if(hay.indexOf(q)<0)return false;
+    }
+    return true;
+  }).slice(0,60);
+
+  var rows=filtered.length?filtered.map(function(r){
+    var ch=otaNormalizeChannel(r.platform,r.booking_type);
+    var open=otaResDetailId===r.id;
+    var detailRow=open?'<tr><td colspan="6" style="background:#f9fafb;font-size:11px;color:#374151"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px"><div><strong>Code:</strong> '+esc(r.code)+'</div><div><strong>Source ID:</strong> '+esc(r.source_id||'-')+'</div><div><strong>Origin / Sync:</strong> '+esc((r.origin_system||'hostplatform')+' / '+(r.channel_sync_status||'synced'))+'</div><div><strong>Contact:</strong> '+esc(r.contact_number||'-')+'</div><div><strong>Charges JSON:</strong> <code>'+esc(JSON.stringify(r.charges||{}))+'</code></div><div><strong>Remarks:</strong> '+esc(r.remarks||'-')+'</div></div></td></tr>':'';
+    return '<tr style="cursor:pointer" onclick="toggleOtaResDetail(\''+esc(r.id)+'\')"><td><span class="ota-pill '+ch+'">'+esc(r.platform||'direct')+'</span></td><td><strong>'+esc(r.code||'-')+'</strong><br/><span style="font-size:10px;color:#6b7280">'+esc(r.guest_name||'-')+'</span></td><td>'+esc(r.property_name||'-')+' · <strong>'+esc(r.unit_name||'-')+'</strong></td><td>'+esc(r.start_date)+' → '+esc(r.end_date)+' ('+(r.nights||0)+'n)</td><td>RM '+(Number(r.rental)||0).toFixed(2)+'</td><td><span class="ci-tag '+(otaIsActiveOccupancy(r)?'good':'warn')+'">'+esc(r.booking_status||'-')+'</span></td></tr>'+detailRow;
+  }).join(''):'<tr><td colspan="6" style="text-align:center;color:#6b7280">无匹配订单</td></tr>';
+
+  return '<div class="ota-toolbar"><div style="flex:1;min-width:180px"><label class="fl">搜索订单号 / 住客 / 房号</label><input class="fi" id="ota-res-q" value="'+esc(otaResSearch)+'" placeholder="Search code, guest, unit..." oninput="setOtaResFilter(\'search\',this.value)"/></div><div><label class="fl">渠道 Platform</label><select class="fi" onchange="setOtaResFilter(\'platform\',this.value)"><option value="all">All</option><option value="airbnb"'+(otaResPlatform==='airbnb'?' selected':'')+'>Airbnb</option><option value="bookingcom"'+(otaResPlatform==='bookingcom'?' selected':'')+'>Booking.com</option><option value="agoda"'+(otaResPlatform==='agoda'?' selected':'')+'>Agoda</option><option value="ctripcm"'+(otaResPlatform==='ctripcm'?' selected':'')+'>Trip.com</option><option value="direct"'+(otaResPlatform==='direct'?' selected':'')+'>Direct</option></select></div><div><label class="fl">状态过滤 Status</label><select class="fi" onchange="setOtaResFilter(\'status\',this.value)"><option value="active"'+(otaResStatus==='active'?' selected':'')+'>有效住宿 Active Stays</option><option value="blocks"'+(otaResStatus==='blocks'?' selected':'')+'>锁房/维修 Blocks</option><option value="cancelled"'+(otaResStatus==='cancelled'?' selected':'')+'>已取消 Cancelled</option><option value="all"'+(otaResStatus==='all'?' selected':'')+'>全部 All</option></select></div></div><div class="ota-card" style="overflow-x:auto"><table class="ota-tbl"><thead><tr><th>渠道</th><th>订单 / 住客</th><th>项目 · 房源</th><th>日期</th><th>房费</th><th>状态</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+
+function otaRatePlansTabHtml(){
+  var rtOpts=otaRoomTypes.map(function(rt){
+    var p=otaProperties.filter(function(x){return x.id===rt.ota_property_id;})[0];
+    return '<option value="'+esc(rt.id)+'"'+(otaPlanFormRoomTypeId===rt.id?' selected':'')+'>'+esc((p?p.name+' · ':'')+rt.name)+'</option>';
+  }).join('');
+  var basePlans=otaRatePlans.filter(function(p){return !p.is_derived&&p.active!==false;});
+  var parentOpts=basePlans.map(function(p){
+    var rt=otaRoomTypes.filter(function(x){return x.id===p.ota_room_type_id;})[0];
+    var prop=rt?otaProperties.filter(function(x){return x.id===rt.ota_property_id;})[0]:null;
+    return '<option value="'+esc(p.id)+'"'+(otaPlanFormParentId===p.id?' selected':'')+'>'+esc((prop?prop.name+' · ':'')+p.name)+'</option>';
+  }).join('');
+  var rows=otaRatePlans.map(function(pl){
+    var rt=otaRoomTypes.filter(function(x){return x.id===pl.ota_room_type_id;})[0];
+    var prop=rt?otaProperties.filter(function(x){return x.id===rt.ota_property_id;})[0]:null;
+    var formula=pl.is_derived?((pl.calc_is_positive!==false?'+':'-')+(pl.calc_type==='percentage'?(Number(pl.calc_amount||0)*100).toFixed(0)+'%':'RM '+pl.calc_amount)):'Base (父级)';
+    return '<tr><td>'+esc((prop?prop.name:'-')+' / '+(rt?rt.name:'-'))+'</td><td><strong>'+esc(otaChannelLabel(pl.channel_code))+'</strong></td><td>'+esc(pl.name)+'</td><td>'+esc(formula)+'</td><td>RM '+Number(pl.default_weekday||0).toFixed(0)+' / RM '+Number(pl.default_weekend||0).toFixed(0)+'</td></tr>';
+  }).join('');
+
+  return '<div class="ota-card"><div style="font-size:15px;font-weight:700;margin-bottom:8px">新增价格计划 & 派生 OTA 规则</div><div class="ota-grid-2"><div class="fg"><label class="fl">房型 RoomType *</label><select class="fi" id="ota-pl-rt">'+rtOpts+'</select></div><div class="fg"><label class="fl">渠道 Channel *</label><select class="fi" id="ota-pl-ch"><option value="web">web (Base)</option><option value="airbnb">airbnb</option><option value="bookingcom">bookingcom</option><option value="agoda">agoda</option><option value="agodahomes">agodahomes</option><option value="ctripcm">ctripcm (Trip.com)</option><option value="expedia">expedia</option></select></div><div class="fg"><label class="fl">名称 Plan Name *</label><input class="fi" id="ota-pl-name" value="'+esc(otaPlanFormName)+'"/></div><div class="fg"><label class="fl">默认平日/周末价 (RM)</label><div style="display:flex;gap:6px"><input class="fi" id="ota-pl-wkdy" type="number" value="'+esc(otaPlanFormWeekday)+'" placeholder="Weekday"/><input class="fi" id="ota-pl-wknd" type="number" value="'+esc(otaPlanFormWeekend)+'" placeholder="Weekend"/></div></div></div><div style="margin-top:8px"><label style="font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px"><input type="checkbox" id="ota-pl-derived" '+(otaPlanFormIsDerived?'checked':'')+' onchange="otaOnPlanDerivedToggle(this.checked)"/> 作为派生价计划 (自动跟随父级 Web Rate 加减)</label></div>'+(otaPlanFormIsDerived?'<div class="ota-grid-2" style="margin-top:8px"><div class="fg"><label class="fl">父级计划 Parent Base Plan *</label><select class="fi" id="ota-pl-parent">'+parentOpts+'</select></div><div class="fg"><label class="fl">加价规则 (如 0.34 代表 +34%)</label><div style="display:flex;gap:6px"><select class="fi" id="ota-pl-pos"><option value="true">+</option><option value="false">-</option></select><select class="fi" id="ota-pl-ctype"><option value="percentage">%</option><option value="amount">RM</option></select><input class="fi" id="ota-pl-camt" type="number" step="0.01" value="'+esc(otaPlanFormCalcAmt)+'"/></div></div></div>':'')+'<div style="margin-top:10px"><button class="pbtn btn-p" onclick="submitOtaRatePlan()"'+(otaBusy?' disabled':'')+'>保存价格计划 Save Rate Plan</button></div></div><div class="ota-card" style="overflow-x:auto"><div style="font-size:14px;font-weight:700;margin-bottom:8px">已配置的 Rate Plans ('+otaRatePlans.length+')</div><table class="ota-tbl"><thead><tr><th>项目 / 房型</th><th>渠道</th><th>名称</th><th>派生规则</th><th>默认平日/周末</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+
+function otaSyncQueueTabHtml(){
+  var rows=otaSyncJobs.length?otaSyncJobs.map(function(j){
+    var cls=j.status==='succeeded'?'good':(j.status==='failed'||j.status==='dead_letter')?'bad':'warn';
+    return '<tr><td>#'+j.id+'</td><td><strong>'+esc(j.job_type)+'</strong></td><td>'+esc(j.provider)+'</td><td><span class="ci-tag '+cls+'">'+esc(j.status)+'</span> (retry '+j.retry_count+')</td><td><code style="font-size:10px">'+esc(JSON.stringify(j.payload||{}).slice(0,120))+'</code></td><td>'+esc(j.last_error||'-')+'</td></tr>';
+  }).join(''):'<tr><td colspan="6" style="text-align:center;color:#6b7280">暂无异步推送任务</td></tr>';
+  return '<div class="info-box" style="background:#eff6ff;font-size:12px;color:#1d4ed8"><strong>Outbox 推送队列（可插拔 ChannelAdapter 就绪）：</strong>所有批量改价与锁房操作都会在此生成幂等任务。接入 Channex / Beds24 / NOBEDS Edge Function Worker 后即自动消费并双向回写各 OTA。</div><div class="ota-card" style="overflow-x:auto"><table class="ota-tbl"><thead><tr><th>ID</th><th>任务类型</th><th>通道 Provider</th><th>状态</th><th>Payload 摘要</th><th>错误</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+
+window.openOtaCenter=async function(tab){
+  if(tab)otaTab=tab;
+  otaError='';otaSuccess='';
+  ss('otaCenter',adminHomeScreen());
+  await loadOtaData(false);
+  render();
+};
+window.setOtaTab=function(tab){otaTab=tab;otaError='';otaSuccess='';render();};
+window.setOtaProperty=function(pid){otaSelectedPropId=pid||'all';render();};
+window.setOtaMonthValue=async function(ym){if(!/^\d{4}-\d{2}$/.test(ym||''))return;otaMonth=ym;await loadOtaData(false);render();};
+window.shiftOtaMonth=async function(delta){
+  var p=String(otaMonth).split('-');
+  var dt=new Date(Date.UTC(Number(p[0]),(Number(p[1])-1)+(Number(delta)||0),1));
+  otaMonth=dt.toISOString().slice(0,7);
+  await loadOtaData(false);
+  render();
+};
+window.refreshOtaCenter=async function(){await loadOtaData(true);toast('OTA Center refreshed');render();};
+window.otaQuickEditRate=function(planId,ymd,curAmt){
+  otaBulkPlanId=planId;otaBulkStart=ymd;otaBulkEnd=ymd;otaBulkPrice=String(curAmt||0);otaBulkDays=[0,1,2,3,4,5,6];otaTab='bulkRates';otaError='';otaSuccess='';render();
+};
+window.otaQuickBlockCell=function(unitId,ymd){
+  otaBlockUnitId=unitId;otaBlockStart=ymd;otaBlockEnd=ymd;otaBlockType=6;otaTab='block';otaError='';otaSuccess='';render();
+};
+window.otaOpenResFromCal=function(resId){otaResDetailId=resId;otaResStatus='all';otaTab='reservations';render();};
+window.otaBulkPlanChanged=function(pid){otaBulkPlanId=pid;var pl=otaRatePlans.filter(function(p){return p.id===pid;})[0];if(pl&&!otaBulkPrice)otaBulkPrice=String(pl.default_weekday||'');render();};
+window.otaToggleBulkDay=function(dow){
+  var i=otaBulkDays.indexOf(dow);
+  if(i>=0)otaBulkDays.splice(i,1);else otaBulkDays.push(dow);
+  render();
+};
+window.otaSetBulkPreset=function(preset){
+  if(preset==='all')otaBulkDays=[0,1,2,3,4,5,6];
+  else if(preset==='weekday')otaBulkDays=[1,2,3,4];
+  else if(preset==='weekend')otaBulkDays=[5,6];
+  render();
+};
+window.otaUpdateBulkPreview=function(){
+  var pEl=document.getElementById('ota-bulk-plan'),vEl=document.getElementById('ota-bulk-price'),box=document.getElementById('ota-bulk-preview');
+  if(pEl)otaBulkPlanId=pEl.value;
+  if(vEl)otaBulkPrice=vEl.value;
+  if(box)box.innerHTML=otaBulkPreviewHtml(otaBulkPlanId,otaBulkPrice);
+};
+window.submitOtaBulkRates=async function(){
+  if(otaBusy)return;
+  var planId=(document.getElementById('ota-bulk-plan')||{}).value||otaBulkPlanId;
+  var start=(document.getElementById('ota-bulk-start')||{}).value||otaBulkStart;
+  var end=(document.getElementById('ota-bulk-end')||{}).value||otaBulkEnd;
+  var priceStr=(document.getElementById('ota-bulk-price')||{}).value;
+  var minStr=(document.getElementById('ota-bulk-min')||{}).value;
+  var stopStr=(document.getElementById('ota-bulk-stopsell')||{}).value;
+  otaBulkPlanId=planId;otaBulkStart=start;otaBulkEnd=end;otaBulkPrice=String(priceStr||'');otaBulkMinNights=String(minStr||'');otaBulkStopSell=String(stopStr||'');
+  var price=Number(priceStr);
+  if(!planId||!start||!end||isNaN(price)||price<0||!otaBulkDays.length){otaError='请完整填写计划、日期范围、有效房价与至少 1 个星期日。';render();return;}
+  if(end<start){otaError='结束日期必须大于或等于开始日期。';render();return;}
+  var minNights=minStr?parseInt(minStr,10):null;
+  var stopSell=stopStr==='true'?true:(stopStr==='false'?false:null);
+  otaBusy=true;otaError='';otaSuccess='';render();
+  try{
+    if(LOCAL_PREVIEW_MODE){
+      var children=otaRatePlans.filter(function(p){return p.is_derived&&p.parent_rate_plan_id===planId;});
+      var d=start,cnt=0;
+      while(d<=end){
+        var parts=d.split('-');
+        var dow=new Date(Date.UTC(Number(parts[0]),Number(parts[1])-1,Number(parts[2]))).getUTCDay();
+        if(otaBulkDays.indexOf(dow)>=0){
+          var upsertLocal=function(pid,amt){
+            var row=otaCalendarRates.filter(function(x){return x.rate_plan_id===pid&&x.stay_date===d;})[0];
+            if(row){row.amount=amt;if(minNights)row.min_nights=minNights;if(stopSell!==null)row.stop_sell=stopSell;}
+            else otaCalendarRates.push({rate_plan_id:pid,stay_date:d,amount:amt,min_nights:minNights||1,stop_sell:!!stopSell});
+          };
+          upsertLocal(planId,price);
+          children.forEach(function(c){upsertLocal(c.id,otaCalcDerivedPrice(price,c));});
+          cnt+=1;
+        }
+        d=otaAddDays(d,1);
+      }
+      otaSyncJobs.unshift({id:otaSyncJobs.length+1,provider:'all_active',job_type:'push_rate',status:'pending',retry_count:0,payload:{base_price:price,start_date:start,end_date:end,days:cnt}});
+      otaSuccess='[Preview] 已批量更新 '+cnt+' 天基准价，并重算 '+children.length+' 个派生 OTA 计划！';
+      toast('Bulk rates updated (Preview)');
+    }else{
+      var{data,error}=await sb.rpc('fn_bulk_update_calendar_rates',{
+        p_rate_plan_id:planId,p_start_date:start,p_end_date:end,p_price:price,
+        p_selected_days:otaBulkDays,p_min_nights:minNights,p_max_nights:null,p_stop_sell:stopSell,p_enqueue_sync:true
+      });
+      if(error)throw error;
+      await loadOtaData(false);
+      otaSuccess='已更新 '+(data&&data.base_rows_upserted||0)+' 条基准价与 '+(data&&data.derived_rows_upserted||0)+' 条派生 OTA 价，并加入推送队列。';
+      toast('Bulk rates updated');
+    }
+  }catch(e){
+    otaError=shortSupabaseErrorMessage(e,'批量更新房价失败');
+  }finally{
+    otaBusy=false;render();
+  }
+};
+window.submitOtaBlock=async function(){
+  if(otaBusy)return;
+  var unitId=(document.getElementById('ota-blk-unit')||{}).value||otaBlockUnitId;
+  var bType=parseInt((document.getElementById('ota-blk-type')||{}).value||otaBlockType,10);
+  var start=(document.getElementById('ota-blk-start')||{}).value||otaBlockStart;
+  var lastNight=(document.getElementById('ota-blk-end')||{}).value||otaBlockEnd;
+  var remarks=(document.getElementById('ota-blk-remarks')||{}).value||'';
+  otaBlockUnitId=unitId;otaBlockType=bType;otaBlockStart=start;otaBlockEnd=lastNight;otaBlockRemarks=remarks;
+  if(!unitId||!start||!lastNight||lastNight<start){otaError='请选择房源并确保最后锁房晚 >= 起始日。';render();return;}
+  var endExcl=otaAddDays(lastNight,1);
+  otaBusy=true;otaError='';otaSuccess='';render();
+  try{
+    if(LOCAL_PREVIEW_MODE){
+      var u=otaLinkedUnits().filter(function(x){return x.id===unitId;})[0];
+      var clash=reservations.some(function(r){return otaUnitMatchesReservation(u,r)&&otaIsActiveOccupancy(r)&&r.start_date<endExcl&&r.end_date>start;});
+      if(clash)throw new Error('该房源在此日期区间已有有效订单或锁房，已拦截防止冲突！');
+      reservations.unshift({id:'blk-'+Date.now(),code:'MP-BLK-PREV-'+Date.now(),booking_type:bType,platform:'myplace',booking_status:'Confirmed',unit_id:unitId,unit_name:u?u.name:'',property_name:u?u.property_name:'',guest_name:bType===5?'[MAINTENANCE]':'[BLOCKED]',start_date:start,end_date:endExcl,nights:Math.round((new Date(endExcl)-new Date(start))/86400000),rental:0,remarks:remarks,origin_system:'myplace',channel_sync_status:'pending_push'});
+      otaSyncJobs.unshift({id:otaSyncJobs.length+1,provider:'all_active',job_type:'push_availability',status:'pending',retry_count:0,payload:{action:'block',unit_id:unitId,start_date:start,end_date:endExcl}});
+      otaSuccess='[Preview] 锁房成功 ('+start+' → '+endExcl+')。';
+      toast('Dates blocked (Preview)');
+    }else{
+      var{error}=await sb.rpc('fn_block_unit_dates',{p_unit_id:unitId,p_start_date:start,p_end_date:endExcl,p_booking_type:bType,p_remarks:remarks||null,p_enqueue_sync:true});
+      if(error)throw error;
+      await loadReservations();await loadOtaData(false);
+      otaSuccess='锁房成功 ('+start+' → '+endExcl+')，库存已扣减并入队。';
+      toast('Dates blocked');
+    }
+  }catch(e){
+    otaError=shortSupabaseErrorMessage(e,'锁房失败');
+  }finally{
+    otaBusy=false;render();
+  }
+};
+window.submitOtaUnblock=async function(){
+  var unitId=(document.getElementById('ota-blk-unit')||{}).value||otaBlockUnitId;
+  var start=(document.getElementById('ota-blk-start')||{}).value||otaBlockStart;
+  var lastNight=(document.getElementById('ota-blk-end')||{}).value||otaBlockEnd;
+  if(!unitId||!start||!lastNight||lastNight<start){otaError='请先选择有效房源与解锁区间。';render();return;}
+  await window.otaUnblockRow(unitId,start,otaAddDays(lastNight,1),null);
+};
+window.otaUnblockRow=async function(unitId,start,endExcl,bType){
+  if(otaBusy)return;
+  otaBusy=true;otaError='';otaSuccess='';render();
+  try{
+    if(LOCAL_PREVIEW_MODE){
+      var cnt=0;
+      reservations.forEach(function(r){
+        if(String(r.unit_id)===String(unitId)&&(r.booking_type===5||r.booking_type===6)&&(!bType||r.booking_type===bType)&&r.start_date<endExcl&&r.end_date>start&&otaIsActiveOccupancy(r)){
+          r.booking_status='Cancelled by Host';cnt+=1;
+        }
+      });
+      otaSuccess='[Preview] 已解锁 '+cnt+' 条锁房记录。';
+      toast('Unblocked (Preview)');
+    }else{
+      var{data,error}=await sb.rpc('fn_unblock_unit_dates',{p_unit_id:unitId,p_start_date:start,p_end_date:endExcl,p_booking_type:bType||null,p_enqueue_sync:true});
+      if(error)throw error;
+      await loadReservations();await loadOtaData(false);
+      otaSuccess='已解锁 '+(data||0)+' 条锁房记录，库存已恢复。';
+      toast('Dates unblocked');
+    }
+  }catch(e){
+    otaError=shortSupabaseErrorMessage(e,'解锁失败');
+  }finally{
+    otaBusy=false;render();
+  }
+};
+window.setOtaResFilter=function(kind,val){
+  if(kind==='search')otaResSearch=val||'';
+  else if(kind==='platform')otaResPlatform=val||'all';
+  else if(kind==='status')otaResStatus=val||'active';
+  render();
+  if(kind==='search'){var el=document.getElementById('ota-res-q');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}}
+};
+window.toggleOtaResDetail=function(id){otaResDetailId=(otaResDetailId===id?'':id);render();};
+window.otaToggleClashPanel=function(){otaShowClashPanel=!otaShowClashPanel;render();};
+window.otaTogglePastClashes=function(){otaShowPastClashes=!otaShowPastClashes;render();};
+window.otaInspectClashReservation=async function(resId,code){
+  var found=(reservations||[]).filter(function(r){
+    return (resId&&String(r.id)===String(resId))||(code&&String(r.code)===String(code));
+  })[0]||null;
+  if(!found&&!LOCAL_PREVIEW_MODE&&sb){
+    try{
+      if(resId){
+        var q1=await sb.from('reservations').select('*').eq('id',resId).maybeSingle();
+        if(q1&&q1.data)found=q1.data;
+      }
+      if(!found&&code){
+        var q2=await sb.from('reservations').select('*').eq('code',code).maybeSingle();
+        if(q2&&q2.data)found=q2.data;
+      }
+      if(found)reservations.unshift(found);
+    }catch(e){
+      console.error('otaInspectClashReservation:',e);
+    }
+  }
+  otaResStatus='all';
+  otaResPlatform='all';
+  otaResSearch=code||'';
+  otaResDetailId=found?found.id:(resId||'');
+  otaTab='reservations';
+  if(!found)otaError='未在订单表找到记录：'+(code||resId);
+  render();
+};
+window.otaOnPlanDerivedToggle=function(checked){otaPlanFormIsDerived=!!checked;render();};
+window.submitOtaRatePlan=async function(){
+  if(otaBusy)return;
+  var rtId=(document.getElementById('ota-pl-rt')||{}).value;
+  var ch=(document.getElementById('ota-pl-ch')||{}).value||'web';
+  var name=((document.getElementById('ota-pl-name')||{}).value||'').trim();
+  var wkdy=Number((document.getElementById('ota-pl-wkdy')||{}).value)||0;
+  var wknd=Number((document.getElementById('ota-pl-wknd')||{}).value)||0;
+  var isDer=!!(document.getElementById('ota-pl-derived')||{}).checked;
+  var parentId=isDer?((document.getElementById('ota-pl-parent')||{}).value||''):null;
+  var cPos=isDer?((document.getElementById('ota-pl-pos')||{}).value==='true'):true;
+  var cType=isDer?((document.getElementById('ota-pl-ctype')||{}).value||'percentage'):null;
+  var cAmt=isDer?(Number((document.getElementById('ota-pl-camt')||{}).value)||0):0;
+  if(!rtId||!name||(isDer&&!parentId)){otaError='请填写房型、名称（派生计划需选择父级计划）。';render();return;}
+  otaBusy=true;otaError='';otaSuccess='';render();
+  try{
+    var payload={scope_level:'room_type',ota_room_type_id:rtId,unit_id:null,channel_code:ch,code:'STD',name:name,is_derived:isDer,parent_rate_plan_id:parentId,calc_type:cType,calc_is_positive:cPos,calc_amount:cAmt,rounding_mode:'round',default_weekday:wkdy,default_weekend:wknd,active:true};
+    if(LOCAL_PREVIEW_MODE){
+      payload.id='pl-'+Date.now();
+      otaRatePlans.push(payload);
+      otaSuccess='[Preview] 已新增价格计划：'+name;
+      toast('Rate plan added (Preview)');
+    }else{
+      var{error}=await sb.from('rate_plans').insert(payload);
+      if(error)throw error;
+      await loadOtaData(false);
+      otaSuccess='已保存价格计划：'+name;
+      toast('Rate plan saved');
+    }
+  }catch(e){
+    otaError=shortSupabaseErrorMessage(e,'保存价格计划失败');
+  }finally{
+    otaBusy=false;render();
+  }
+};
+
 window.openOwnerReportView=async function(){
   var u=document.getElementById('rpt-unit'),m=document.getElementById('rpt-month'),yr=document.getElementById('rpt-year');
   if(u)rptUnit=u.value;if(m)rptMonth=m.value;if(yr)rptYear=yr.value;
